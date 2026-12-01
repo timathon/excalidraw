@@ -720,7 +720,25 @@ const ExcalidrawWrapper = () => {
       window.removeEventListener(EVENT.BEFORE_UNLOAD, unloadHandler);
     };
   }, [excalidrawAPI]);
+  
+useEffect(() => {
+    if (!excalidrawAPI) {
+      return;
+    }
 
+    fetch(`${import.meta.env.BASE_URL}math-teacher-library.excalidrawlib`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.libraryItems || data?.library) {
+          excalidrawAPI.updateLibrary({
+            libraryItems: data.libraryItems || data.library,
+            merge: true,
+          });
+        }
+      })
+      .catch((err) => console.error("Failed to preload math library:", err));
+  }, [excalidrawAPI]);
+  
   const onChange = (
     elements: readonly OrderedExcalidrawElement[],
     appState: AppState,
