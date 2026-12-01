@@ -721,18 +721,22 @@ const ExcalidrawWrapper = () => {
     };
   }, [excalidrawAPI]);
   
-useEffect(() => {
-    if (!excalidrawAPI) {
+// Preload Math Teacher Library once
+  const hasPreloadedMathLib = useRef(false);
+  useEffect(() => {
+    if (!excalidrawAPI || hasPreloadedMathLib.current) {
       return;
     }
+    hasPreloadedMathLib.current = true;
 
     fetch(`${import.meta.env.BASE_URL}math-teacher-library.excalidrawlib`)
       .then((res) => res.json())
       .then((data) => {
-        if (data?.libraryItems || data?.library) {
+        const items = data?.libraryItems || data?.library;
+        if (items) {
           excalidrawAPI.updateLibrary({
-            libraryItems: data.libraryItems || data.library,
-            merge: true,
+            libraryItems: items,
+            merge: false,
           });
         }
       })
